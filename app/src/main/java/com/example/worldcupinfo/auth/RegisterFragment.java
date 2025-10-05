@@ -1,0 +1,77 @@
+package com.example.worldcupinfo.auth;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
+
+import com.example.worldcupinfo.R;
+import com.example.worldcupinfo.data.model.User;
+import com.example.worldcupinfo.databinding.FragmentRegisterBinding;
+import com.example.worldcupinfo.repository.UserRepository;
+
+public class RegisterFragment extends Fragment {
+
+    private FragmentRegisterBinding binding;
+    private UserRepository userRepository;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+
+        binding = FragmentRegisterBinding.inflate(inflater, container, false);
+        userRepository = new UserRepository(requireContext());
+
+        binding.btnRegister.setOnClickListener(v -> registerUser());
+        binding.tvGoToLogin.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.action_registerFragment_to_loginFragment)
+        );
+
+        return binding.getRoot();
+    }
+
+    private void registerUser() {
+        String email = binding.etEmail.getText().toString().trim();
+        String password = binding.etPassword.getText().toString().trim();
+        String confirm = binding.etConfirmPassword.getText().toString().trim();
+
+        if (email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
+            Toast.makeText(getContext(), "Заполните все поля", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!password.equals(confirm)) {
+            Toast.makeText(getContext(), "Пароли не совпадают", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        User newUser = new User();
+        newUser.email = email;
+        newUser.password = password;
+        newUser.role = "user";
+
+        boolean success = userRepository.registerUser(newUser);
+
+        if (success) {
+            Toast.makeText(getContext(), "Регистрация успешна!", Toast.LENGTH_SHORT).show();
+            Navigation.findNavController(binding.getRoot())
+                    .navigate(R.id.action_registerFragment_to_loginFragment);
+        } else {
+            Toast.makeText(getContext(), "Пользователь уже существует", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}
