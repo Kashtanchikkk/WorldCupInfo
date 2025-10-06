@@ -31,8 +31,10 @@ public class RegisterFragment extends Fragment {
         userRepository = new UserRepository(requireContext());
 
         binding.btnRegister.setOnClickListener(v -> registerUser());
+
         binding.tvGoToLogin.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_registerFragment_to_loginFragment)
+                Navigation.findNavController(v)
+                        .navigate(R.id.action_registerFragment_to_loginFragment)
         );
 
         return binding.getRoot();
@@ -53,15 +55,25 @@ public class RegisterFragment extends Fragment {
             return;
         }
 
+        String role;
+        if (email.equalsIgnoreCase("romankashta4ik@gmail.com")) {
+            role = "admin";
+        } else {
+            role = "user";
+        }
+
         User newUser = new User();
         newUser.email = email;
         newUser.password = password;
-        newUser.role = "user";
+        newUser.role = role;
 
         boolean success = userRepository.registerUser(newUser);
 
         if (success) {
-            Toast.makeText(getContext(), "Регистрация успешна!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(),
+                    "Регистрация успешна! Роль: " + role,
+                    Toast.LENGTH_SHORT).show();
+
             Navigation.findNavController(binding.getRoot())
                     .navigate(R.id.action_registerFragment_to_loginFragment);
         } else {
