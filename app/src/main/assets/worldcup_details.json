@@ -1,0 +1,42 @@
+[
+  {
+    "year": 2018,
+    "groups": [
+      {
+        "name": "Группа A",
+        "teams": [
+          {"country": "🇺🇾 Уругвай", "points": 9},
+          {"country": "🇷🇺 Россия", "points": 6},
+          {"country": "🇸🇦 Саудовская Аравия", "points": 3},
+          {"country": "🇪🇬 Египет", "points": 0}
+        ]
+      },
+      {
+        "name": "Группа B",
+        "teams": [
+          {"country": "🇪🇸 Испания", "points": 5},
+          {"country": "🇵🇹 Португалия", "points": 5},
+          {"country": "🇮🇷 Иран", "points": 4},
+          {"country": "🇲🇦 Марокко", "points": 1}
+        ]
+      }
+    ],
+    "playoffStage": "1/8 финала: Франция 4–3 Аргентина\nФинал: Франция 4–2 Хорватия"
+  },
+
+  {
+    "year": 1930,
+    "groups": [
+      {
+        "name": "Группа A",
+        "teams": [
+          {"country": "🇦🇷 Аргентина", "points": 6},
+          {"country": "🇨🇱 Чили", "points": 4},
+          {"country": "🇫🇷 Франция", "points": 2},
+          {"country": "🇲🇽 Мексика", "points": 0}
+        ]
+      }
+    ],
+    "playoffStage": "Финал: 🇺🇾 Уругвай 4–2 🇦🇷 Аргентина"
+  }
+]

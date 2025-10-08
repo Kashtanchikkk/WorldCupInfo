@@ -14,6 +14,12 @@ public interface ChampionshipDao {
     @Query("SELECT * FROM championships ORDER BY year DESC")
     List<Championship> getAllChampionships();
 
+    @Query("SELECT * FROM championships WHERE id = :id LIMIT 1")
+    Championship getChampionshipById(int id);
+
+    @Query("SELECT * FROM championships WHERE year = :year LIMIT 1")
+    Championship getChampionshipByYear(int year);
+
     @Insert
     void insert(Championship championship);
 

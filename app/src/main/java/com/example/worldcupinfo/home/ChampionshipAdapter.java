@@ -1,21 +1,21 @@
 package com.example.worldcupinfo.home;
 
+import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.worldcupinfo.R;
 import com.example.worldcupinfo.data.model.Championship;
+import com.example.worldcupinfo.databinding.ItemChampionshipBinding;
 
 import java.util.List;
 
 public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapter.ViewHolder> {
 
-    private List<Championship> championships;
+    private final List<Championship> championships;
 
     public ChampionshipAdapter(List<Championship> championships) {
         this.championships = championships;
@@ -24,18 +24,29 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_championship, parent, false);
-        return new ViewHolder(view);
+        ItemChampionshipBinding binding = ItemChampionshipBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new ViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Championship c = championships.get(position);
-        holder.tvYear.setText("Год: " + c.year);
-        holder.tvHost.setText("Страна-хозяйка: " + c.hostCountry);
-        holder.tvWinner.setText("Победитель: " + c.winner);
-        holder.tvFinalMatch.setText("Финал: " + c.finalMatch);
+        Championship item = championships.get(position);
+        holder.binding.tvYear.setText("ЧМ " + item.getYear());
+        holder.binding.tvHost.setText("Страна: " + item.getHostCountry());
+        holder.binding.tvWinner.setText("Победитель: " + item.getWinner());
+
+        holder.itemView.setOnClickListener(v -> {
+            Bundle bundle = new Bundle();
+            bundle.putInt("championshipId", item.getId());
+            Navigation.findNavController(v).navigate(
+                    com.example.worldcupinfo.R.id.action_homeFragment_to_championshipDetailFragment,
+                    bundle
+            );
+        });
     }
 
     @Override
@@ -44,14 +55,11 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvYear, tvHost, tvWinner, tvFinalMatch;
+        ItemChampionshipBinding binding;
 
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            tvYear = itemView.findViewById(R.id.tvYear);
-            tvHost = itemView.findViewById(R.id.tvHost);
-            tvWinner = itemView.findViewById(R.id.tvWinner);
-            tvFinalMatch = itemView.findViewById(R.id.tvFinalMatch);
+        public ViewHolder(ItemChampionshipBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }
