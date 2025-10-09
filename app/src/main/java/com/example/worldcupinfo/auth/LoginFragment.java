@@ -53,7 +53,7 @@ public class LoginFragment extends Fragment {
         if (user != null) {
             Toast.makeText(getContext(), "Вход выполнен!", Toast.LENGTH_SHORT).show();
             Navigation.findNavController(binding.getRoot())
-                    .navigate(R.id.homeFragment);
+                    .navigate(R.id.action_loginFragment_to_homeFragment);
         } else {
             Toast.makeText(getContext(), "Неверные данные", Toast.LENGTH_SHORT).show();
         }

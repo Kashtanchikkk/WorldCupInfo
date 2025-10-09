@@ -21,7 +21,7 @@ public interface ChampionshipDao {
     Championship getChampionshipByYear(int year);
 
     @Insert
-    void insert(Championship championship);
+    void insertAll(List<Championship> championships);
 
     @Query("DELETE FROM championships")
     void deleteAll();

@@ -1,15 +1,21 @@
 package com.example.worldcupinfo.repository;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import com.example.worldcupinfo.data.database.AppDatabase;
 import com.example.worldcupinfo.data.model.User;
 
 public class UserRepository {
     private AppDatabase db;
+    private SharedPreferences sharedPreferences;
+    private static final String PREF_NAME = "UserSession";
+    private static final String KEY_IS_LOGGED_IN = "isLoggedIn";
+    private static final String KEY_USER_EMAIL = "userEmail";
 
     public UserRepository(Context context) {
         db = AppDatabase.getInstance(context);
+        sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
     public boolean registerUser(User user) {
@@ -23,6 +29,27 @@ public class UserRepository {
     }
 
     public User login(String email, String password) {
-        return db.userDao().login(email, password);
+        User user = db.userDao().login(email, password);
+        if (user != null) {
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putBoolean(KEY_IS_LOGGED_IN, true);
+            editor.putString(KEY_USER_EMAIL, email);
+            editor.apply();
+        }
+        return user;
+    }
+
+    public boolean isUserLoggedIn() {
+        return sharedPreferences.getBoolean(KEY_IS_LOGGED_IN, false);
+    }
+
+    public void logout() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.clear();
+        editor.apply();
+    }
+
+    public String getCurrentUserEmail() {
+        return sharedPreferences.getString(KEY_USER_EMAIL, "");
     }
 }

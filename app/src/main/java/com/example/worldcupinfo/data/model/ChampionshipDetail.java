@@ -5,7 +5,7 @@ import java.util.List;
 public class ChampionshipDetail {
     private int year;
     private List<Group> groups;
-    private String playoffStage;
+    private PlayoffStage playoffStage;
 
     public int getYear() {
         return year;
@@ -15,7 +15,7 @@ public class ChampionshipDetail {
         return groups;
     }
 
-    public String getPlayoffStage() {
+    public PlayoffStage getPlayoffStage() {
         return playoffStage;
     }
 }

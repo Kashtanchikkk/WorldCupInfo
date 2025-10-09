@@ -2,6 +2,11 @@ package com.example.worldcupinfo.data.model;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
+
+import com.example.worldcupinfo.data.database.Converters;
+
+import java.util.List;
 
 @Entity(tableName = "championships")
 public class Championship {
@@ -14,17 +19,19 @@ public class Championship {
     private String winner;
     private String finalMatch;
     private String description;
-    private String groupsStage;
-    private String playoffStage;
 
-    public Championship(int year, String hostCountry, String winner, String finalMatch, String description, String groupsStage, String playoffStage) {
+    @TypeConverters({Converters.class})
+    private List<Group> groups;
+
+    @TypeConverters({Converters.class})
+    private PlayoffStage playoffStage;
+
+    public Championship(int year, String hostCountry, String winner, String finalMatch, String description) {
         this.year = year;
         this.hostCountry = hostCountry;
         this.winner = winner;
         this.finalMatch = finalMatch;
         this.description = description;
-        this.groupsStage = groupsStage;
-        this.playoffStage = playoffStage;
     }
 
     public int getId() { return id; }
@@ -33,8 +40,8 @@ public class Championship {
     public String getWinner() { return winner; }
     public String getFinalMatch() { return finalMatch; }
     public String getDescription() { return description; }
-    public String getGroupsStage() { return groupsStage; }
-    public String getPlayoffStage() { return playoffStage; }
+    public List<Group> getGroups() { return groups; }
+    public PlayoffStage getPlayoffStage() { return playoffStage; }
 
     public void setId(int id) { this.id = id; }
     public void setYear(int year) { this.year = year; }
@@ -42,6 +49,6 @@ public class Championship {
     public void setWinner(String winner) { this.winner = winner; }
     public void setFinalMatch(String finalMatch) { this.finalMatch = finalMatch; }
     public void setDescription(String description) { this.description = description; }
-    public void setGroupsStage(String groupsStage) { this.groupsStage = groupsStage; }
-    public void setPlayoffStage(String playoffStage) { this.playoffStage = playoffStage; }
+    public void setGroups(List<Group> groups) { this.groups = groups; }
+    public void setPlayoffStage(PlayoffStage playoffStage) { this.playoffStage = playoffStage; }
 }

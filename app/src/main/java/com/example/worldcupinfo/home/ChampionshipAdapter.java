@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.worldcupinfo.R;
 import com.example.worldcupinfo.data.model.Championship;
 import com.example.worldcupinfo.databinding.ItemChampionshipBinding;
 
@@ -42,8 +43,9 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
         holder.itemView.setOnClickListener(v -> {
             Bundle bundle = new Bundle();
             bundle.putInt("championshipId", item.getId());
+
             Navigation.findNavController(v).navigate(
-                    com.example.worldcupinfo.R.id.action_homeFragment_to_championshipDetailFragment,
+                    R.id.action_homeFragment_to_championshipDetailFragment,
                     bundle
             );
         });

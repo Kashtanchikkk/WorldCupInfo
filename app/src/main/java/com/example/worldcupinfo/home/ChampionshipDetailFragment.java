@@ -2,6 +2,9 @@ package com.example.worldcupinfo.home;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -9,21 +12,26 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 
+import com.example.worldcupinfo.R;
 import com.example.worldcupinfo.data.database.AppDatabase;
 import com.example.worldcupinfo.data.model.Championship;
-import com.example.worldcupinfo.data.model.ChampionshipDetail;
 import com.example.worldcupinfo.data.model.Group;
 import com.example.worldcupinfo.data.model.Team;
 import com.example.worldcupinfo.databinding.FragmentChampionshipDetailBinding;
-import com.google.gson.Gson;
-
-import java.io.IOException;
-import java.io.InputStream;
+import com.example.worldcupinfo.repository.UserRepository;
 
 public class ChampionshipDetailFragment extends Fragment {
 
     private FragmentChampionshipDetailBinding binding;
+    private UserRepository userRepository;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setHasOptionsMenu(true);
+    }
 
     @Nullable
     @Override
@@ -32,74 +40,119 @@ public class ChampionshipDetailFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         binding = FragmentChampionshipDetailBinding.inflate(inflater, container, false);
+        userRepository = new UserRepository(requireContext());
 
+        // Устанавливаем заголовок для Action Bar
         if (requireActivity() instanceof AppCompatActivity) {
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
                 activity.getSupportActionBar().setTitle("Детали чемпионата");
+                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             }
         }
 
         int championshipId = getArguments().getInt("championshipId", 0);
 
-        Championship championship = AppDatabase.getInstance(requireContext())
-                .championshipDao()
-                .getChampionshipById(championshipId);
+        // Загружаем данные в отдельном потоке
+        new Thread(() -> {
+            Championship championship = AppDatabase.getInstance(requireContext())
+                    .championshipDao()
+                    .getChampionshipById(championshipId);
 
-        ChampionshipDetail detail = loadDetailsFromJson(championship.getYear());
-
-        if (championship != null) {
-            binding.tvYear.setText("Чемпионат мира " + championship.getYear());
-            binding.tvHost.setText("Страна-хозяйка: " + championship.getHostCountry());
-            binding.tvWinner.setText("Победитель: " + championship.getWinner());
-            binding.tvDescription.setText(championship.getDescription());
-
-            if (detail != null) {
-                StringBuilder groupsText = new StringBuilder("Групповой этап:\n───────────────\n");
-                for (Group group : detail.getGroups()) {
-                    groupsText.append("\n").append(group.getName()).append("\n");
-                    for (Team team : group.getTeams()) {
-                        groupsText.append(team.getCountry())
-                                .append(" — ")
-                                .append(team.getPoints())
-                                .append(" очк")
-                                .append(getPointsEnding(team.getPoints()))
-                                .append("\n");
-                    }
+            requireActivity().runOnUiThread(() -> {
+                if (championship != null) {
+                    displayChampionshipData(championship);
                 }
-
-                binding.tvGroups.setText(groupsText.toString());
-                binding.tvPlayoff.setText("Плей-офф:\n──────────\n" + detail.getPlayoffStage());
-            } else {
-                binding.tvGroups.setText("Информация о стадиях не найдена.");
-                binding.tvPlayoff.setText("");
-            }
-        }
+            });
+        }).start();
 
         return binding.getRoot();
     }
 
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        inflater.inflate(R.menu.main_menu, menu);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
 
-    private ChampionshipDetail loadDetailsFromJson(int year) {
-        try (InputStream is = requireContext().getAssets().open("worldcup_details.json")) {
-            int size = is.available();
-            byte[] buffer = new byte[size];
-            is.read(buffer);
-            String json = new String(buffer, "UTF-8");
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_logout) {
+            // Выход из системы
+            userRepository.logout();
+            Navigation.findNavController(binding.getRoot())
+                    .navigate(R.id.action_championshipDetailFragment_to_loginFragment);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
 
-            Gson gson = new Gson();
-            ChampionshipDetail[] details = gson.fromJson(json, ChampionshipDetail[].class);
+    private void displayChampionshipData(Championship championship) {
+        binding.tvYear.setText("Чемпионат мира " + championship.getYear());
+        binding.tvHost.setText("Страна-хозяйка: " + championship.getHostCountry());
+        binding.tvWinner.setText("Победитель: " + championship.getWinner());
+        binding.tvDescription.setText(championship.getDescription());
 
-            for (ChampionshipDetail d : details) {
-                if (d.getYear() == year) {
-                    return d;
+        // Отображаем группы
+        if (championship.getGroups() != null && !championship.getGroups().isEmpty()) {
+            StringBuilder groupsText = new StringBuilder("Групповой этап:\n───────────────\n");
+            for (Group group : championship.getGroups()) {
+                groupsText.append("\n").append(group.getName()).append("\n");
+                for (Team team : group.getTeams()) {
+                    groupsText.append(team.getCountry())
+                            .append(" — ")
+                            .append(team.getPoints())
+                            .append(" очк")
+                            .append(getPointsEnding(team.getPoints()))
+                            .append("\n");
                 }
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+            binding.tvGroups.setText(groupsText.toString());
+        } else {
+            binding.tvGroups.setText("Информация о группах не найдена.");
         }
-        return null;
+
+        // Отображаем плей-офф
+        if (championship.getPlayoffStage() != null) {
+            StringBuilder playoffText = new StringBuilder("Плей-офф:\n──────────\n");
+
+            if (championship.getPlayoffStage().roundOf16 != null &&
+                    !championship.getPlayoffStage().roundOf16.isEmpty()) {
+                playoffText.append("1/8 финала:\n");
+                for (String match : championship.getPlayoffStage().roundOf16) {
+                    playoffText.append("• ").append(match).append("\n");
+                }
+                playoffText.append("\n");
+            }
+
+            if (championship.getPlayoffStage().quarterFinals != null &&
+                    !championship.getPlayoffStage().quarterFinals.isEmpty()) {
+                playoffText.append("1/4 финала:\n");
+                for (String match : championship.getPlayoffStage().quarterFinals) {
+                    playoffText.append("• ").append(match).append("\n");
+                }
+                playoffText.append("\n");
+            }
+
+            if (championship.getPlayoffStage().semiFinals != null &&
+                    !championship.getPlayoffStage().semiFinals.isEmpty()) {
+                playoffText.append("1/2 финала:\n");
+                for (String match : championship.getPlayoffStage().semiFinals) {
+                    playoffText.append("• ").append(match).append("\n");
+                }
+                playoffText.append("\n");
+            }
+
+            if (championship.getPlayoffStage().finalMatch != null &&
+                    !championship.getPlayoffStage().finalMatch.isEmpty()) {
+                playoffText.append("Финал:\n");
+                playoffText.append("• ").append(championship.getPlayoffStage().finalMatch);
+            }
+
+            binding.tvPlayoff.setText(playoffText.toString());
+        } else {
+            binding.tvPlayoff.setText("Информация о плей-офф не найдена.");
+        }
     }
 
     private String getPointsEnding(int points) {
@@ -111,13 +164,6 @@ public class ChampionshipDetailFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (requireActivity() instanceof AppCompatActivity) {
-            AppCompatActivity activity = (AppCompatActivity) requireActivity();
-            if (activity.getSupportActionBar() != null) {
-                activity.getSupportActionBar().setDisplayHomeAsUpEnabled(false);
-            }
-        }
         binding = null;
     }
 }
-
