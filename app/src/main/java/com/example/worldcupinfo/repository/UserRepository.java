@@ -12,6 +12,7 @@ public class UserRepository {
     private static final String PREF_NAME = "UserSession";
     private static final String KEY_IS_LOGGED_IN = "isLoggedIn";
     private static final String KEY_USER_EMAIL = "userEmail";
+    private static final String KEY_USER_ROLE = "userRole";
 
     public UserRepository(Context context) {
         db = AppDatabase.getInstance(context);
@@ -34,6 +35,7 @@ public class UserRepository {
             SharedPreferences.Editor editor = sharedPreferences.edit();
             editor.putBoolean(KEY_IS_LOGGED_IN, true);
             editor.putString(KEY_USER_EMAIL, email);
+            editor.putString(KEY_USER_ROLE, user.role);
             editor.apply();
         }
         return user;
@@ -51,5 +53,13 @@ public class UserRepository {
 
     public String getCurrentUserEmail() {
         return sharedPreferences.getString(KEY_USER_EMAIL, "");
+    }
+
+    public String getCurrentUserRole() {
+        return sharedPreferences.getString(KEY_USER_ROLE, "user");
+    }
+
+    public boolean isAdmin() {
+        return "admin".equals(getCurrentUserRole());
     }
 }

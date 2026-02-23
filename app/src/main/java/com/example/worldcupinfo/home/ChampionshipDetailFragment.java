@@ -42,7 +42,6 @@ public class ChampionshipDetailFragment extends Fragment {
         binding = FragmentChampionshipDetailBinding.inflate(inflater, container, false);
         userRepository = new UserRepository(requireContext());
 
-        // Устанавливаем заголовок для Action Bar
         if (requireActivity() instanceof AppCompatActivity) {
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             if (activity.getSupportActionBar() != null) {
@@ -53,7 +52,6 @@ public class ChampionshipDetailFragment extends Fragment {
 
         int championshipId = getArguments().getInt("championshipId", 0);
 
-        // Загружаем данные в отдельном потоке
         new Thread(() -> {
             Championship championship = AppDatabase.getInstance(requireContext())
                     .championshipDao()
@@ -78,7 +76,6 @@ public class ChampionshipDetailFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.action_logout) {
-            // Выход из системы
             userRepository.logout();
             Navigation.findNavController(binding.getRoot())
                     .navigate(R.id.action_championshipDetailFragment_to_loginFragment);
@@ -93,7 +90,6 @@ public class ChampionshipDetailFragment extends Fragment {
         binding.tvWinner.setText("Победитель: " + championship.getWinner());
         binding.tvDescription.setText(championship.getDescription());
 
-        // Отображаем группы
         if (championship.getGroups() != null && !championship.getGroups().isEmpty()) {
             StringBuilder groupsText = new StringBuilder("Групповой этап:\n───────────────\n");
             for (Group group : championship.getGroups()) {
@@ -112,7 +108,6 @@ public class ChampionshipDetailFragment extends Fragment {
             binding.tvGroups.setText("Информация о группах не найдена.");
         }
 
-        // Отображаем плей-офф
         if (championship.getPlayoffStage() != null) {
             StringBuilder playoffText = new StringBuilder("Плей-офф:\n──────────\n");
 

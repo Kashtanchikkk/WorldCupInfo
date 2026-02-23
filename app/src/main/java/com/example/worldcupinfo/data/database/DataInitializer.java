@@ -19,17 +19,14 @@ public class DataInitializer {
             try {
                 AppDatabase db = AppDatabase.getInstance(context);
 
-                // Проверяем, есть ли уже данные в базе
                 int count = db.championshipDao().getAllChampionships().size();
                 Log.d("DATA_INIT", "Current championships in DB: " + count);
 
                 if (count == 0) {
                     Log.d("DATA_INIT", "No data found, initializing...");
 
-                    // Очищаем старые данные
                     db.championshipDao().deleteAll();
 
-                    // Загружаем данные из JSON
                     List<ChampionshipDetail> details = loadDetailsFromJson(context);
                     Log.d("DATA_INIT", "Loaded from JSON: " + details.size() + " championships");
 
@@ -38,7 +35,6 @@ public class DataInitializer {
                         return;
                     }
 
-                    // Преобразуем в Championship и сохраняем в БД
                     for (ChampionshipDetail detail : details) {
                         Championship championship = new Championship(
                                 detail.getYear(),
@@ -48,15 +44,12 @@ public class DataInitializer {
                                 getDescriptionByYear(detail.getYear())
                         );
 
-                        // Устанавливаем группы и плей-офф
                         championship.setGroups(detail.getGroups());
                         championship.setPlayoffStage(detail.getPlayoffStage());
 
-                        // Вставляем чемпионат
                         db.championshipDao().insertAll(Arrays.asList(championship));
                     }
 
-                    // Проверяем результат
                     int newCount = db.championshipDao().getAllChampionships().size();
                     Log.d("DATA_INIT", "After initialization: " + newCount + " championships");
 

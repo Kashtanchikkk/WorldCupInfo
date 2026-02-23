@@ -1,8 +1,10 @@
 package com.example.worldcupinfo.data.dao;
 
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.example.worldcupinfo.data.model.Championship;
 
@@ -25,4 +27,10 @@ public interface ChampionshipDao {
 
     @Query("DELETE FROM championships")
     void deleteAll();
+
+    @Delete
+    void deleteChampionship(Championship championship);
+
+    @Update
+    void updateChampionship(Championship championship);
 }

@@ -46,6 +46,14 @@
             app:destination="@id/loginFragment"
             app:popUpTo="@id/homeFragment"
             app:popUpToInclusive="true" />
+
+        <action
+            android:id="@+id/action_homeFragment_to_addChampionshipFragment"
+            app:destination="@id/addChampionshipFragment" />
+
+        <action
+            android:id="@+id/action_homeFragment_to_editChampionshipFragment"
+            app:destination="@id/editChampionshipFragment" />
     </fragment>
 
     <fragment
@@ -63,6 +71,24 @@
             app:destination="@id/loginFragment"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Новые фрагменты для администратора -->
+    <fragment
+        android:id="@+id/addChampionshipFragment"
+        android:name="com.example.worldcupinfo.home.AddChampionshipFragment"
+        android:label="Добавить чемпионат"
+        tools:layout="@layout/fragment_add_championship" />
+
+    <fragment
+        android:id="@+id/editChampionshipFragment"
+        android:name="com.example.worldcupinfo.home.EditChampionshipFragment"
+        android:label="Редактировать чемпионат"
+        tools:layout="@layout/fragment_edit_championship">
+
+        <argument
+            android:name="championshipId"
+            app:argType="integer" />
     </fragment>
 
 </navigation>
