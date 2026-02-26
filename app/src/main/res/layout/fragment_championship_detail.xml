@@ -1,9 +1,12 @@
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
     <data />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/bg_football_gradient"
         android:padding="16dp">
 
         <LinearLayout
@@ -11,44 +14,78 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- Год / табло -->
             <TextView
                 android:id="@+id/tvYear"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvHost"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="18sp" />
-
-            <TextView
-                android:id="@+id/tvWinner"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="18sp"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
-                android:id="@+id/tvDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp" />
-
-            <TextView
-                android:id="@+id/tvGroups"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:textSize="26sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="16dp" />
+                android:textColor="@android:color/white"
+                android:gravity="center"
+                android:background="#0A2A1F"
+                android:padding="12dp"
+                android:text="2022 FIFA World Cup" />
 
-            <TextView
-                android:id="@+id/tvPlayoff"
+            <!-- Основная карточка с информацией -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textStyle="bold" />
+                android:orientation="vertical"
+                android:background="@android:color/white"
+                android:elevation="6dp"
+                android:padding="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:clipToPadding="false">
+
+                <TextView
+                    android:id="@+id/tvHost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="18sp"
+                    android:textColor="#444444"
+                    android:text="Страна-хозяйка: Катар" />
+
+                <TextView
+                    android:id="@+id/tvWinner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#444444"
+                    android:layout_marginTop="4dp"
+                    android:text="Победитель: Аргентина" />
+
+                <TextView
+                    android:id="@+id/tvDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:textColor="#555555"
+                    android:text="Описание чемпионата..." />
+
+                <TextView
+                    android:id="@+id/tvGroups"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#0A2A1F"
+                    android:text="Групповой этап" />
+
+                <TextView
+                    android:id="@+id/tvPlayoff"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#0A2A1F"
+                    android:layout_marginTop="8dp"
+                    android:text="Плей-офф" />
+
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </layout>

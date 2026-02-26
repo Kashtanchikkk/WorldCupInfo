@@ -11,7 +11,7 @@ import com.example.worldcupinfo.data.dao.ChampionshipDao;
 import com.example.worldcupinfo.data.model.User;
 import com.example.worldcupinfo.data.model.Championship;
 
-@Database(entities = {User.class, Championship.class}, version = 6, exportSchema = false)
+@Database(entities = {User.class, Championship.class}, version = 9, exportSchema = false)
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
 

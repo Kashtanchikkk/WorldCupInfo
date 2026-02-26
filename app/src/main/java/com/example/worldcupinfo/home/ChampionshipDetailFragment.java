@@ -12,11 +12,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
 import com.example.worldcupinfo.R;
-import com.example.worldcupinfo.data.database.AppDatabase;
 import com.example.worldcupinfo.data.model.Championship;
+import com.example.worldcupinfo.data.model.ChampionshipViewModel;
 import com.example.worldcupinfo.data.model.Group;
 import com.example.worldcupinfo.data.model.Team;
 import com.example.worldcupinfo.databinding.FragmentChampionshipDetailBinding;
@@ -26,11 +27,15 @@ public class ChampionshipDetailFragment extends Fragment {
 
     private FragmentChampionshipDetailBinding binding;
     private UserRepository userRepository;
+    private ChampionshipViewModel viewModel;
+
+    private int championshipId;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setHasOptionsMenu(true);
+        championshipId = getArguments() != null ? getArguments().getInt("championshipId", 0) : 0;
     }
 
     @Nullable
@@ -42,6 +47,10 @@ public class ChampionshipDetailFragment extends Fragment {
         binding = FragmentChampionshipDetailBinding.inflate(inflater, container, false);
         userRepository = new UserRepository(requireContext());
 
+        // Инициализация ViewModel
+        viewModel = new ViewModelProvider(requireActivity()).get(ChampionshipViewModel.class);
+
+        // Настройка Action Bar
         if (requireActivity() instanceof AppCompatActivity) {
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             if (activity.getSupportActionBar() != null) {
@@ -50,46 +59,34 @@ public class ChampionshipDetailFragment extends Fragment {
             }
         }
 
-        int championshipId = getArguments().getInt("championshipId", 0);
-
-        new Thread(() -> {
-            Championship championship = AppDatabase.getInstance(requireContext())
-                    .championshipDao()
-                    .getChampionshipById(championshipId);
-
-            requireActivity().runOnUiThread(() -> {
-                if (championship != null) {
-                    displayChampionshipData(championship);
-                }
-            });
-        }).start();
+        // Наблюдаем за выбранным чемпионатом через LiveData
+        loadChampionship(championshipId);
 
         return binding.getRoot();
     }
 
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.main_menu, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
+    private void loadChampionship(int id) {
+        if (id == 0) return;
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_logout) {
-            userRepository.logout();
-            Navigation.findNavController(binding.getRoot())
-                    .navigate(R.id.action_championshipDetailFragment_to_loginFragment);
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+        // Так как getChampionshipById возвращает объект, а не LiveData,
+        // мы используем отдельный поток через executor внутри ViewModel
+        new Thread(() -> {
+            Championship championship = viewModel.getChampionshipById(id);
+            if (championship != null && getActivity() != null) {
+                getActivity().runOnUiThread(() -> displayChampionshipData(championship));
+            }
+        }).start();
     }
 
     private void displayChampionshipData(Championship championship) {
+        if (binding == null) return;
+
         binding.tvYear.setText("Чемпионат мира " + championship.getYear());
         binding.tvHost.setText("Страна-хозяйка: " + championship.getHostCountry());
         binding.tvWinner.setText("Победитель: " + championship.getWinner());
         binding.tvDescription.setText(championship.getDescription());
 
+        // Отображаем группы
         if (championship.getGroups() != null && !championship.getGroups().isEmpty()) {
             StringBuilder groupsText = new StringBuilder("Групповой этап:\n───────────────\n");
             for (Group group : championship.getGroups()) {
@@ -108,6 +105,7 @@ public class ChampionshipDetailFragment extends Fragment {
             binding.tvGroups.setText("Информация о группах не найдена.");
         }
 
+        // Отображаем плей-офф
         if (championship.getPlayoffStage() != null) {
             StringBuilder playoffText = new StringBuilder("Плей-офф:\n──────────\n");
 
@@ -154,6 +152,25 @@ public class ChampionshipDetailFragment extends Fragment {
         if (points == 1) return "о";
         if (points >= 2 && points <= 4) return "а";
         return "ов";
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        inflater.inflate(R.menu.main_menu, menu);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_logout) {
+            userRepository.logout();
+            if (binding != null) {
+                Navigation.findNavController(binding.getRoot())
+                        .navigate(R.id.action_championshipDetailFragment_to_loginFragment);
+            }
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

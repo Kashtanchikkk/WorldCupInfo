@@ -5,6 +5,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
+import androidx.lifecycle.LiveData;
 
 import com.example.worldcupinfo.data.model.Championship;
 
@@ -14,7 +15,10 @@ import java.util.List;
 public interface ChampionshipDao {
 
     @Query("SELECT * FROM championships ORDER BY year DESC")
-    List<Championship> getAllChampionships();
+    LiveData<List<Championship>> getAllChampionships();
+
+    @Query("SELECT * FROM championships ORDER BY year DESC")
+    List<Championship> getAllChampionshipsSync();
 
     @Query("SELECT * FROM championships WHERE id = :id LIMIT 1")
     Championship getChampionshipById(int id);
@@ -24,6 +28,9 @@ public interface ChampionshipDao {
 
     @Insert
     void insertAll(List<Championship> championships);
+
+    @Insert
+    void insert(Championship championship);
 
     @Query("DELETE FROM championships")
     void deleteAll();

@@ -11,8 +11,8 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.worldcupinfo.R;
-import com.example.worldcupinfo.data.database.AppDatabase;
 import com.example.worldcupinfo.data.model.Championship;
+import com.example.worldcupinfo.data.model.ChampionshipViewModel;
 import com.example.worldcupinfo.databinding.ItemChampionshipBinding;
 
 import java.util.List;
@@ -21,10 +21,12 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
 
     private List<Championship> championships;
     private final boolean isAdmin;
+    private ChampionshipViewModel viewModel;
 
-    public ChampionshipAdapter(List<Championship> championships, boolean isAdmin) {
+    public ChampionshipAdapter(List<Championship> championships, boolean isAdmin, ChampionshipViewModel viewModel) {
         this.championships = championships;
         this.isAdmin = isAdmin;
+        this.viewModel = viewModel;
     }
 
     @NonNull
@@ -45,13 +47,17 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
         holder.binding.tvHost.setText("Страна: " + item.getHostCountry());
         holder.binding.tvWinner.setText("Победитель: " + item.getWinner());
 
+        // Показываем кнопки редактирования/удаления только для администратора
         if (isAdmin) {
             holder.binding.btnEdit.setVisibility(View.VISIBLE);
             holder.binding.btnDelete.setVisibility(View.VISIBLE);
 
+            final int championshipId = item.getId();
+
             holder.binding.btnEdit.setOnClickListener(v -> {
+                // Переход к редактированию чемпионата
                 Bundle bundle = new Bundle();
-                bundle.putInt("championshipId", item.getId());
+                bundle.putInt("championshipId", championshipId);
                 Navigation.findNavController(v).navigate(
                         R.id.action_homeFragment_to_editChampionshipFragment,
                         bundle
@@ -59,26 +65,9 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
             });
 
             holder.binding.btnDelete.setOnClickListener(v -> {
-                new Thread(() -> {
-                    AppDatabase.getInstance(v.getContext())
-                            .championshipDao()
-                            .deleteChampionship(item);
-
-                    if (v.getContext() instanceof androidx.fragment.app.FragmentActivity) {
-                        androidx.fragment.app.FragmentActivity activity =
-                                (androidx.fragment.app.FragmentActivity) v.getContext();
-                        activity.runOnUiThread(() -> {
-                            // Удаляем элемент из списка
-                            int currentPosition = holder.getAdapterPosition();
-                            if (currentPosition != RecyclerView.NO_POSITION) {
-                                championships.remove(currentPosition);
-                                notifyItemRemoved(currentPosition);
-                                notifyItemRangeChanged(currentPosition, championships.size());
-                                Toast.makeText(v.getContext(), "Чемпионат удален", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    }
-                }).start();
+                // Удаление чемпионата через ViewModel
+                viewModel.deleteChampionship(item);
+                Toast.makeText(v.getContext(), "Чемпионат удален", Toast.LENGTH_SHORT).show();
             });
         } else {
             holder.binding.btnEdit.setVisibility(View.GONE);
@@ -98,7 +87,7 @@ public class ChampionshipAdapter extends RecyclerView.Adapter<ChampionshipAdapte
 
     @Override
     public int getItemCount() {
-        return championships.size();
+        return championships != null ? championships.size() : 0;
     }
 
     public void updateData(List<Championship> newChampionships) {

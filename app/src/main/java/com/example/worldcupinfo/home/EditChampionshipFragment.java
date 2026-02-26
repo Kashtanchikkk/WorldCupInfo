@@ -10,15 +10,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.worldcupinfo.R;
-import com.example.worldcupinfo.data.database.AppDatabase;
 import com.example.worldcupinfo.data.model.Championship;
+import com.example.worldcupinfo.data.model.ChampionshipViewModel;
 import com.example.worldcupinfo.databinding.FragmentEditChampionshipBinding;
 
 public class EditChampionshipFragment extends Fragment {
 
     private FragmentEditChampionshipBinding binding;
+    private ChampionshipViewModel viewModel;
     private Championship championship;
 
     @Nullable
@@ -28,7 +30,9 @@ public class EditChampionshipFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         binding = FragmentEditChampionshipBinding.inflate(inflater, container, false);
+        viewModel = new ViewModelProvider(requireActivity()).get(ChampionshipViewModel.class);
 
+        // Настройка Action Bar
         if (requireActivity() instanceof AppCompatActivity) {
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             if (activity.getSupportActionBar() != null) {
@@ -39,6 +43,7 @@ public class EditChampionshipFragment extends Fragment {
 
         int championshipId = getArguments().getInt("championshipId", 0);
 
+        // Загружаем данные чемпионата
         loadChampionship(championshipId);
 
         binding.btnUpdate.setOnClickListener(v -> updateChampionship());
@@ -47,13 +52,11 @@ public class EditChampionshipFragment extends Fragment {
     }
 
     private void loadChampionship(int championshipId) {
+        // Загружаем в отдельном потоке, так как это не LiveData
         new Thread(() -> {
-            championship = AppDatabase.getInstance(requireContext())
-                    .championshipDao()
-                    .getChampionshipById(championshipId);
-
-            if (championship != null) {
-                requireActivity().runOnUiThread(() -> {
+            championship = viewModel.getChampionshipById(championshipId);
+            if (championship != null && getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
                     binding.etYear.setText(String.valueOf(championship.getYear()));
                     binding.etHostCountry.setText(championship.getHostCountry());
                     binding.etWinner.setText(championship.getWinner());
@@ -79,22 +82,18 @@ public class EditChampionshipFragment extends Fragment {
         try {
             int year = Integer.parseInt(yearStr);
 
-            new Thread(() -> {
-                championship.setYear(year);
-                championship.setHostCountry(hostCountry);
-                championship.setWinner(winner);
-                championship.setFinalMatch(finalMatch);
-                championship.setDescription(description);
+            // Обновляем данные чемпионата
+            championship.setYear(year);
+            championship.setHostCountry(hostCountry);
+            championship.setWinner(winner);
+            championship.setFinalMatch(finalMatch);
+            championship.setDescription(description);
 
-                AppDatabase.getInstance(requireContext())
-                        .championshipDao()
-                        .updateChampionship(championship);
+            // Сохраняем через ViewModel
+            viewModel.updateChampionship(championship);
 
-                requireActivity().runOnUiThread(() -> {
-                    Toast.makeText(getContext(), "Чемпионат обновлен", Toast.LENGTH_SHORT).show();
-                    requireActivity().onBackPressed();
-                });
-            }).start();
+            Toast.makeText(getContext(), "Чемпионат обновлен", Toast.LENGTH_SHORT).show();
+            requireActivity().onBackPressed();
 
         } catch (NumberFormatException e) {
             Toast.makeText(getContext(), "Введите корректный год", Toast.LENGTH_SHORT).show();

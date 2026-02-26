@@ -10,15 +10,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.worldcupinfo.R;
-import com.example.worldcupinfo.data.database.AppDatabase;
 import com.example.worldcupinfo.data.model.Championship;
+import com.example.worldcupinfo.data.model.ChampionshipViewModel;
 import com.example.worldcupinfo.databinding.FragmentAddChampionshipBinding;
 
 public class AddChampionshipFragment extends Fragment {
 
     private FragmentAddChampionshipBinding binding;
+    private ChampionshipViewModel viewModel;
 
     @Nullable
     @Override
@@ -27,6 +29,7 @@ public class AddChampionshipFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         binding = FragmentAddChampionshipBinding.inflate(inflater, container, false);
+        viewModel = new ViewModelProvider(requireActivity()).get(ChampionshipViewModel.class);
 
         // Настройка Action Bar
         if (requireActivity() instanceof AppCompatActivity) {
@@ -57,32 +60,21 @@ public class AddChampionshipFragment extends Fragment {
         try {
             int year = Integer.parseInt(yearStr);
 
-            new Thread(() -> {
-                // Проверяем, существует ли чемпионат с таким годом
-                Championship existing = AppDatabase.getInstance(requireContext())
-                        .championshipDao()
-                        .getChampionshipByYear(year);
+            // Проверяем, существует ли чемпионат с таким годом
+            Championship existing = viewModel.getChampionshipByYear(year);
+            if (existing != null) {
+                Toast.makeText(getContext(), "Чемпионат за " + year + " год уже существует", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-                if (existing != null) {
-                    requireActivity().runOnUiThread(() ->
-                            Toast.makeText(getContext(), "Чемпионат за " + year + " год уже существует", Toast.LENGTH_SHORT).show()
-                    );
-                    return;
-                }
+            // Создаем новый чемпионат
+            Championship championship = new Championship(year, hostCountry, winner, finalMatch, description);
 
-                // Создаем новый чемпионат
-                Championship championship = new Championship(year, hostCountry, winner, finalMatch, description);
+            // Сохраняем через ViewModel
+            viewModel.insertChampionship(championship);
 
-                // Сохраняем в базу данных
-                AppDatabase.getInstance(requireContext())
-                        .championshipDao()
-                        .insertAll(java.util.Arrays.asList(championship));
-
-                requireActivity().runOnUiThread(() -> {
-                    Toast.makeText(getContext(), "Чемпионат добавлен", Toast.LENGTH_SHORT).show();
-                    requireActivity().onBackPressed();
-                });
-            }).start();
+            Toast.makeText(getContext(), "Чемпионат добавлен", Toast.LENGTH_SHORT).show();
+            requireActivity().onBackPressed();
 
         } catch (NumberFormatException e) {
             Toast.makeText(getContext(), "Введите корректный год", Toast.LENGTH_SHORT).show();

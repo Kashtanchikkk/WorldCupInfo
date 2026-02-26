@@ -1,6 +1,7 @@
 package com.example.worldcupinfo.data.model;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
@@ -26,6 +27,11 @@ public class Championship {
     @TypeConverters({Converters.class})
     private PlayoffStage playoffStage;
 
+    // Конструктор по умолчанию для Gson
+    @Ignore
+    public Championship() {
+    }
+
     public Championship(int year, String hostCountry, String winner, String finalMatch, String description) {
         this.year = year;
         this.hostCountry = hostCountry;
@@ -34,6 +40,7 @@ public class Championship {
         this.description = description;
     }
 
+    // Геттеры
     public int getId() { return id; }
     public int getYear() { return year; }
     public String getHostCountry() { return hostCountry; }
@@ -43,6 +50,7 @@ public class Championship {
     public List<Group> getGroups() { return groups; }
     public PlayoffStage getPlayoffStage() { return playoffStage; }
 
+    // Сеттеры
     public void setId(int id) { this.id = id; }
     public void setYear(int year) { this.year = year; }
     public void setHostCountry(String hostCountry) { this.hostCountry = hostCountry; }

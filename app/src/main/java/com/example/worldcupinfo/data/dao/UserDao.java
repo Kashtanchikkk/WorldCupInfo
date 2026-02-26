@@ -16,10 +16,4 @@ public interface UserDao {
 
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
     User getUserByEmail(String email);
-
-
-
-
-
-
 }

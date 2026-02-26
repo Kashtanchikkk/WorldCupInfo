@@ -7,65 +7,105 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        android:elevation="4dp"
-        android:padding="12dp">
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginVertical="8dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="6dp"
+        android:backgroundTint="@android:color/white">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvYear"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@android:color/black"/>
+            <!-- Верхний блок (год как табло) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="#0A2A1F"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp">
 
-            <TextView
-                android:id="@+id/tvHost"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@android:color/black"/>
+                <TextView
+                    android:id="@+id/tvYear"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@android:color/white"
+                    android:text="2022" />
 
-            <TextView
-                android:id="@+id/tvWinner"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@android:color/black"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="FIFA World Cup"
+                    android:textSize="14sp"
+                    android:textColor="#B2DFDB"
+                    android:layout_marginStart="8dp"/>
 
+            </LinearLayout>
+
+            <!-- Основная информация -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="end"
-                android:layout_marginTop="8dp">
+                android:orientation="vertical"
+                android:padding="16dp">
 
-                <Button
-                    android:id="@+id/btnEdit"
+                <TextView
+                    android:id="@+id/tvHost"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Редактировать"
-                    android:backgroundTint="@color/blue"
-                    android:textColor="@color/white"
-                    android:layout_marginEnd="8dp"
-                    android:visibility="gone" />
+                    android:textSize="15sp"
+                    android:textColor="#444444"
+                    android:text="Страна-хозяйка: Катар" />
 
-                <Button
-                    android:id="@+id/btnDelete"
+                <TextView
+                    android:id="@+id/tvWinner"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Удалить"
-                    android:backgroundTint="@color/red"
-                    android:textColor="@color/white"
-                    android:visibility="gone" />
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="#1ABC9C"
+                    android:layout_marginTop="4dp"
+                    android:text="Победитель: Аргентина" />
+
+                <!-- Кнопки -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end"
+                    android:layout_marginTop="12dp">
+
+                    <Button
+                        android:id="@+id/btnEdit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Редактировать"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#1ABC9C"
+                        android:textColor="@android:color/white"
+                        android:layout_marginEnd="8dp"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btnDelete"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Удалить"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#E74C3C"
+                        android:textColor="@android:color/white"
+                        android:visibility="gone" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
         </LinearLayout>
+
     </androidx.cardview.widget.CardView>
 </layout>
